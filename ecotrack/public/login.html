@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<title>Log in — EcoTrack</title>
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav">
+    <a href="index.html" class="brand">EcoTrack</a>
+    <div class="nav-actions" style="margin-left:auto">
+      <a href="index.html" class="btn btn-outline btn-sm">Back to home</a>
+    </div>
+  </div>
+</header>
+<main class="auth">
+  <aside class="auth-side">
+    <p class="eyebrow eyebrow-light">Welcome back</p>
+    <h1>Pick up where your last bag left off.</h1>
+    <p>Sign in once and EcoTrack opens the portal built for your role.</p>
+    <ul class="checks">
+      <li>Track every bag from doorstep to recycler</li>
+      <li>Scan, verify and earn in one place</li>
+    </ul>
+  </aside>
+  <section class="auth-main">
+    <div class="auth-box">
+      <h2>Log in</h2>
+      <p>Choose your portal, then enter your details.</p>
+
+      <div class="roles" role="group" aria-label="Portal">
+        <button type="button" data-role="household" aria-pressed="true">Household</button>
+        <button type="button" data-role="collector" aria-pressed="false">Collector</button>
+        <button type="button" data-role="recycler" aria-pressed="false">Recycler</button>
+        <button type="button" data-role="admin" aria-pressed="false">Admin</button>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="form-msg"></div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+          <p class="err"></p>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="pw">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters">
+            <button type="button" aria-label="Show password">Show</button>
+          </div>
+          <p class="err"></p>
+        </div>
+        <div class="row">
+          <label><input type="checkbox" name="remember"> Keep me signed in</label>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">Log in</button>
+      </form>
+      <p class="alt">New to EcoTrack? <a id="register-link" href="register.html">Create an account</a></p>
+    </div>
+  </section>
+</main>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

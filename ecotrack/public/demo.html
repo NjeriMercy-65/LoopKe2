@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demo — EcoTrack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="js/vendor/leaflet.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/demo.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav">
+    <a href="index.html" class="brand">EcoTrack</a>
+    <span class="demo-badge">Live demo</span>
+    <div class="nav-actions" style="margin-left:auto">
+      <button id="reset-demo" class="btn btn-outline btn-sm" type="button">Reset demo data</button>
+      <a href="index.html" class="btn btn-primary btn-sm">Home</a>
+    </div>
+  </div>
+</header>
+
+<main class="demo">
+  <div class="container">
+    <div class="demo-top">
+      <div>
+        <p class="eyebrow">Nyeri &amp; Karatina · Book · Route · Verify</p>
+        <h1 class="demo-title">One bag, end to end.</h1>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Demo sections">
+        <button role="tab" id="tab-book" data-tab="book" aria-controls="panel-book"><span class="tab-n">1</span>Book pickup</button>
+        <button role="tab" id="tab-route" data-tab="route" aria-controls="panel-route"><span class="tab-n">2</span>Collector routes</button>
+        <button role="tab" id="tab-scan" data-tab="scan" aria-controls="panel-scan"><span class="tab-n">3</span>Scan &amp; verify</button>
+      </div>
+    </div>
+
+    <!-- ============ 1. BOOKING ============ -->
+    <section id="panel-book" data-panel="book" role="tabpanel" aria-labelledby="tab-book" hidden>
+      <div class="demo-grid">
+        <div class="panel">
+          <div class="cal-head">
+            <button type="button" class="icon-btn" id="cal-prev" aria-label="Previous month">‹</button>
+            <h2 id="cal-title">Month</h2>
+            <button type="button" class="icon-btn" id="cal-next" aria-label="Next month">›</button>
+          </div>
+          <div class="cal-week" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div class="cal" id="cal" role="grid"></div>
+          <p class="cal-legend"><span class="dot"></span> pickups already booked that day</p>
+        </div>
+
+        <div class="panel">
+          <form id="book-form" novalidate>
+            <h2 class="panel-title">Pickup for <span id="sel-date-label">—</span></h2>
+
+            <p class="label">Time slot</p>
+            <div class="slots" id="slots"></div>
+
+            <p class="label">What's in the bag?</p>
+            <div class="cats" id="cats"></div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label for="household">Household</label>
+                <input id="household" name="household" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="estate">Pickup location</label>
+                <select id="estate" name="estate"></select>
+              </div>
+            </div>
+            <div class="form-msg" id="book-msg"></div>
+            <button class="btn btn-primary btn-lg btn-block" id="book-btn" type="submit" disabled>Choose a time slot</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel label-panel" id="label-panel" hidden></div>
+
+      <div class="panel">
+        <div class="list-head">
+          <h2 class="panel-title">Upcoming pickups</h2>
+          <p class="muted">Tap one to show its bag label and QR code.</p>
+        </div>
+        <div class="table" id="bookings"></div>
+      </div>
+    </section>
+
+    <!-- ============ 2. ROUTES ============ -->
+    <section id="panel-route" data-panel="route" role="tabpanel" aria-labelledby="tab-route" hidden>
+      <div class="route-grid">
+        <aside class="panel route-side">
+          <div class="cal-head">
+            <button type="button" class="icon-btn" id="map-prev" aria-label="Previous day">‹</button>
+            <h2 id="map-date">Today</h2>
+            <button type="button" class="icon-btn" id="map-next" aria-label="Next day">›</button>
+          </div>
+          <div class="stats" id="map-stats"></div>
+          <div id="collectors"></div>
+          <div id="stops"></div>
+        </aside>
+        <div class="map-wrap">
+          <div id="map" aria-label="Map of collectors and pickups"></div>
+          <div class="map-legend">
+            <span><i style="background:#2f9e4f"></i>Organic</span>
+            <span><i style="background:#f2c230"></i>Recyclable</span>
+            <span><i style="background:#d9452f"></i>Hazardous</span>
+            <span><i style="background:#1f1f1f"></i>Residual</span>
+            <span><b class="ring done"></b>Collected</span>
+            <span><b class="ring flag"></b>Flagged</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. SCAN ============ -->
+    <section id="panel-scan" data-panel="scan" role="tabpanel" aria-labelledby="tab-scan" hidden>
+      <div class="demo-grid">
+        <div class="panel">
+          <div class="field">
+            <label for="scanner-as">Scanning as</label>
+            <select id="scanner-as"></select>
+          </div>
+          <div class="reader-wrap">
+            <div id="reader"></div>
+            <div class="reader-idle" id="reader-idle">
+              <svg viewBox="0 0 24 24" class="ico-lg" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              <p>Point the camera at a bag's QR code</p>
+            </div>
+          </div>
+          <div class="scan-actions">
+            <button type="button" class="btn btn-primary" id="cam-btn">Start camera</button>
+            <label class="btn btn-outline" for="scan-file">Scan from photo</label>
+            <input type="file" id="scan-file" accept="image/*" hidden>
+          </div>
+          <div id="reader-file" hidden></div>
+
+          <form id="manual-form" class="manual" novalidate>
+            <label for="manual" class="label">No camera? Type the bag ID</label>
+            <div class="inline">
+              <input id="manual" placeholder="e.g. ET-YEL-0042" autocomplete="off">
+              <button class="btn btn-outline" type="submit">Verify</button>
+            </div>
+          </form>
+
+          <div class="shortcuts">
+            <p class="label">Demo shortcuts</p>
+            <div class="chips" id="shortcuts"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div id="result" aria-live="polite">
+            <div class="empty">
+              <h2 class="panel-title">Waiting for a scan</h2>
+              <p class="muted">Each check runs as soon as a code is read: the signature, the bag record, the assigned collector and date, then the bag colour you can see.</p>
+            </div>
+          </div>
+          <h3 class="sub">Scan log</h3>
+          <ul class="log" id="log"></ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/vendor/leaflet.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/vendor/html5-qrcode.min.js"></script>
+<script src="js/demo.js"></script>
+</body>
+</html>

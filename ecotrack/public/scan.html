@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="js/vendor/leaflet.css"><link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/demo.css">
+<title>Scan bags — EcoTrack</title>
+<style>.pg{padding:32px 0}#reader{width:100%;max-width:420px}.tg{display:flex;align-items:center;gap:10px;font-weight:700;margin:14px 0}</style></head><body>
+<header class="site-header"><div class="container nav"><a href="index.html" class="brand">EcoTrack</a><div class="nav-actions" style="margin-left:auto"><a class="btn btn-outline btn-sm" href="dashboard.html">Back to portal</a></div></div></header>
+<main class="container pg"><h1>Scan bags</h1>
+<div class="demo-grid" style="margin-top:20px"><div class="panel">
+<label class="tg"><input type="checkbox" id="share"> Share my live location with households I'm serving</label>
+<div id="reader"></div><div id="reader-file" hidden></div>
+<div class="scan-actions" style="margin-top:12px"><button type="button" class="btn btn-primary" id="cam">Start camera</button>
+<label class="btn btn-outline" for="file">Scan from photo</label><input type="file" id="file" accept="image/*" hidden></div>
+<label class="tg"><input type="checkbox" id="bad"> Wrong waste in this bag (flag it, no points)</label>
+<form id="man" class="manual"><label for="tok" class="label">No camera? Paste the code or link</label><div class="inline"><input id="tok" autocomplete="off"><button class="btn btn-outline" type="submit">Verify</button></div></form></div>
+<div class="panel"><div id="result" aria-live="polite"><h2 class="panel-title">Waiting for a scan</h2><p class="muted">The server checks the code, the assigned collector and the date before accepting a bag.</p></div></div></div></main>
+<script src="js/vendor/html5-qrcode.min.js"></script><script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s), esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me=null; try{me=JSON.parse(sessionStorage.getItem('ecotrack_session')||localStorage.getItem('ecotrack_session'))}catch{}
+if(!me||!['collector','admin'].includes(me.role)){location.replace('login.html');return;}
+const verdict=(k,h,p)=>{$('#result').innerHTML='<div class="verdict '+k+'"><span class="vi">'+({ok:'✓',warn:'!',bad:'✕'}[k])+'</span><div><h2>'+h+'</h2><p>'+p+'</p></div></div>';};
+const tokenOf=t=>{const m=String(t).match(/\/b\/([A-Za-z0-9]{32})\b/)||String(t).trim().match(/^([A-Za-z0-9]{32})$/);return m&&m[1];};
+async function handle(text){const tk=tokenOf(text);if(!tk)return verdict('bad','Not an EcoTrack code','This is not one of our bag labels.');
+ try{const r=await api('scan/'+tk,{method:'POST',body:{contaminated:$('#bad').checked}});$('#bad').checked=false;
+  verdict(r.flagged?'warn':'ok',r.flagged?'Flagged':'Verified',esc(r.category)+' bag from '+esc(r.household)+'. '+(r.flagged?'No points awarded.':'Points added.'));}
+ catch(e){verdict('bad','Not accepted',esc(e.message));}}
+let cam=null,on=false;
+async function start(){if(!window.isSecureContext)return verdict('warn','Camera needs https','Open this page over https (or localhost), or use photo / paste.');
+ try{cam=cam||new Html5Qrcode('reader',{verbose:false});await cam.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240}},t=>{stop();handle(t);},()=>{});on=true;$('#cam').textContent='Stop camera';}catch(e){verdict('bad','Could not open the camera',esc(String(e.message||e)));}}
+async function stop(){if(cam&&on){try{await cam.stop();cam.clear();}catch{}}on=false;$('#cam').textContent='Start camera';}
+$('#cam').addEventListener('click',()=>on?stop():start());
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;await stop();try{handle(await new Html5Qrcode('reader-file',{verbose:false}).scanFile(f,false));}catch{verdict('bad','No QR code found','Try a sharper, closer photo.');}});
+$('#man').addEventListener('submit',e=>{e.preventDefault();const v=$('#tok').value;if(v.trim()){handle(v);$('#tok').value='';}});
+let w,last=0;
+$('#share').addEventListener('change',e=>{if(e.target.checked){w=navigator.geolocation.watchPosition(p=>{if(Date.now()-last<10000)return;last=Date.now();api('location',{method:'POST',body:{lat:p.coords.latitude,lng:p.coords.longitude}}).catch(()=>{});},()=>{$('#share').checked=false;verdict('warn','Location blocked','Allow location access to share your position.');},{enableHighAccuracy:true});}else navigator.geolocation.clearWatch(w);});
+})();
+</script></body></html>

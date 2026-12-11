@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<title>Create account — EcoTrack</title>
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav">
+    <a href="index.html" class="brand">EcoTrack</a>
+    <div class="nav-actions" style="margin-left:auto">
+      <a href="index.html" class="btn btn-outline btn-sm">Back to home</a>
+    </div>
+  </div>
+</header>
+<main class="auth">
+  <aside class="auth-side">
+    <p class="eyebrow eyebrow-light">Join EcoTrack</p>
+    <h1>Sort right. Scan. Get rewarded.</h1>
+    <p>One platform for households, collectors and recyclers — with a record at every step.</p>
+    <ul class="checks">
+      <li>Color-coded bags with unique QR codes</li>
+      <li>Reward points for verified pickups</li>
+      <li>Quality-rated lots for recyclers</li>
+    </ul>
+  </aside>
+  <section class="auth-main">
+    <div class="auth-box">
+      <h2 id="reg-title">Register your household</h2>
+      <p>It takes a minute.</p>
+
+      <form id="register-form" novalidate>
+        <div class="form-msg"></div>
+        <div class="field">
+          <label for="role">I am a</label>
+          <select id="role" name="role">
+            <option value="household">Household</option>
+            <option value="collector">Collector</option>
+            <option value="recycler">Recycler (business)</option>
+          </select>
+        </div>
+        <div class="field" data-for="household collector">
+          <label for="name">Full name</label>
+          <input id="name" name="name" autocomplete="name">
+          <p class="err"></p>
+        </div>
+        <div class="field" data-for="recycler">
+          <label for="business">Business name</label>
+          <input id="business" name="business" autocomplete="organization">
+          <p class="err"></p>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email">
+            <p class="err"></p>
+          </div>
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+254…">
+            <p class="err"></p>
+          </div>
+        </div>
+        <div class="field" data-for="household">
+          <label for="address">Pickup address</label>
+          <input id="address" name="address" autocomplete="street-address">
+          <p class="err"></p>
+        </div>
+        <div class="field" data-for="collector">
+          <label for="idnumber">ID number</label>
+          <input id="idnumber" name="idnumber">
+          <p class="err"></p>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="pw">
+              <input id="password" name="password" type="password" autocomplete="new-password">
+              <button type="button" aria-label="Show password">Show</button>
+            </div>
+            <p class="err"></p>
+          </div>
+          <div class="field">
+            <label for="confirm">Confirm password</label>
+            <input id="confirm" name="confirm" type="password" autocomplete="new-password">
+            <p class="err"></p>
+          </div>
+        </div>
+        <p class="review-note" id="review-note" hidden>Profiles are reviewed by an administrator before you can log in.</p>
+        <div class="field">
+          <label class="row" style="margin:0;justify-content:flex-start"><input type="checkbox" name="terms"> I agree to the terms and privacy policy</label>
+          <p class="err"></p>
+        </div>
+        <button id="submit-btn" class="btn btn-primary btn-lg btn-block" type="submit">Create household account</button>
+      </form>
+      <p class="alt">Already registered? <a href="login.html">Log in</a></p>
+    </div>
+  </section>
+</main>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

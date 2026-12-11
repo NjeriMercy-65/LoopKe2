@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="js/vendor/leaflet.css">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.switch{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 0}
+.switch button{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;cursor:pointer}
+.switch button[aria-pressed="true"]{background:var(--green-dark);color:#fff;border-color:var(--green-dark)}
+.sec{margin-top:36px}.sec h2{font-size:28px;margin-bottom:6px}
+.split{display:grid;grid-template-columns:1fr 1.2fr;gap:20px;margin-top:16px}
+#wmap{height:380px;border-radius:var(--radius);border:1px solid var(--line)}
+.want{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:#fff}
+.want b{font-family:var(--font-head);font-size:17px}.want small{display:block;color:var(--ink-2)}
+.want .km{float:right;font-weight:800;color:var(--green)}
+.reward{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.in{flex:1;min-width:120px;font:inherit;padding:10px 12px;border:1.5px solid #c9d5c6;border-radius:10px}
+.bal{font-family:var(--font-head);font-size:44px;font-weight:800;color:var(--green-dark)}
+@media(max-width:860px){.split{grid-template-columns:1fr}}
+</style>
+<title>Your portal — EcoTrack</title>
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav">
+    <a href="index.html" class="brand">EcoTrack</a>
+    <div class="nav-actions" style="margin-left:auto"><button id="logout" class="btn btn-outline btn-sm" type="button">Log out</button></div>
+  </div>
+</header>
+<main class="container dash" id="dash">
+  <p class="tag" id="dash-role"></p>
+  <h1>Hello, <span id="dash-name"></span>.</h1>
+  <div class="switch" id="view-switch" hidden aria-label="View portal as">
+    <button type="button" data-view="admin">Admin</button><button type="button" data-view="household">Household</button><button type="button" data-view="collector">Collector</button><button type="button" data-view="recycler">Recycler</button>
+  </div>
+  <p style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn btn-primary" data-role-panel="household admin" href="book.html">Book a pickup &amp; track collector</a>
+    <a class="btn btn-primary" data-role-panel="collector admin" href="scan.html">Scan bags &amp; share location</a>
+    <a class="btn btn-outline" href="demo.html">Open the demo</a></p>
+
+  <p class="form-msg" id="msg" role="status" style="margin-top:18px"></p>
+  <section class="sec" data-role-panel="admin">
+    <h2>Everything at a glance</h2>
+    <div class="dash-grid" id="stats"></div>
+    <div class="switch" id="ov-tabs"><button type="button" data-t="users">All users</button><button type="button" data-t="bookings">All pickups</button><button type="button" data-t="lots">All lots</button><button type="button" data-t="payments">M-Pesa payments</button></div>
+    <div id="ov-table" style="overflow-x:auto;margin-top:14px"></div>
+  </section>
+  <section class="sec" data-role-panel="household admin">
+    <h2>Your points</h2>
+    <p class="bal"><span id="pts">0</span> pts</p>
+    <p class="muted" style="color:var(--ink-2)">100 points = KES 10. Redeem below.</p>
+    <div id="rewards" style="margin-top:14px;max-width:560px"></div>
+  </section>
+
+  <section class="sec" data-role-panel="collector recycler admin">
+    <h2>What recyclers want</h2>
+    <p style="color:var(--ink-2)">Nearest first. Distance is from your current location, or Karatina if location is off.</p>
+    <div class="split"><div id="wants"></div><div id="wmap" aria-label="Recycler locations"></div></div>
+  </section>
+
+  <section class="sec" data-role-panel="collector recycler admin">
+    <h2>Lots</h2>
+    <div id="lots" style="max-width:720px"></div>
+    <form id="lot-form" data-role-panel="collector" style="display:flex;gap:8px;margin-top:12px;max-width:720px">
+      <input class="in" name="material" placeholder="Material, e.g. PET bottles" required><input class="in" name="est_kg" type="number" min="1" placeholder="Est. kg" required>
+      <button class="btn btn-primary btn-sm" type="submit">List lot</button>
+    </form>
+    <form id="want-form" data-role-panel="recycler" style="display:flex;gap:8px;margin-top:12px;max-width:720px;flex-wrap:wrap">
+      <input class="in" name="material" placeholder="Wanted material" required><input class="in" name="kg" type="number" min="1" placeholder="kg" required><input class="in" name="price" type="number" step="0.01" min="0" placeholder="KES/kg" required>
+      <button class="btn btn-primary btn-sm" type="submit">Post wanted item (uses your location)</button>
+    </form>
+  </section>
+  <section class="sec" data-role-panel="admin">
+    <h2>Disputes</h2><div id="disputes"></div>
+    <h2 style="margin-top:24px">Payouts to collectors</h2><div id="payouts"></div>
+    <h2 style="margin-top:24px">Pending approvals</h2>
+    <div id="pending"></div>
+  </section>
+</main>
+<script src="js/vendor/leaflet.js"></script>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/portal.js"></script>
+</body>
+</html>
